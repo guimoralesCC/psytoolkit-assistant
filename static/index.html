@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsyToolkit Assistant</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --surface: #16213e;
+    --surface2: #0f3460;
+    --accent: #e94560;
+    --accent-hover: #ff6b81;
+    --text: #eee;
+    --text-muted: #999;
+    --border: #2a2a4a;
+    --code-bg: #0d1117;
+    --tab-active: #e94560;
+    --success: #2ecc71;
+    --warning: #f39c12;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  #status-bar {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background: var(--warning);
+  }
+  .status-dot.connected { background: var(--success); }
+
+  /* Instruction area */
+  .instruction-section {
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .instruction-section label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  #instruction {
+    width: 100%;
+    height: 70px;
+    background: var(--code-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    font-size: 13px;
+    resize: vertical;
+  }
+
+  /* Button bar */
+  .btn-bar {
+    padding: 10px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .btn:hover { background: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); }
+  .btn.primary:hover { background: var(--accent-hover); }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    display: flex;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .script-panel {
+    flex: 3;
+    border-right: 1px solid var(--border);
+  }
+
+  .diag-panel {
+    flex: 2;
+  }
+
+  #script {
+    width: 100%;
+    flex: 1;
+    background: var(--code-bg);
+    color: var(--text);
+    border: none;
+    padding: 12px 16px;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    tab-size: 2;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--tab-active); }
+
+  .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    background: var(--code-bg);
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Bottom status */
+  footer {
+    padding: 6px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    display: none;
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-left: 8px;
+  }
+  .spinner.active { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .main { flex-direction: column; }
+    .script-panel { border-right: none; border-bottom: 1px solid var(--border); flex: 1; }
+    .diag-panel { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PsyToolkit Assistant</h1>
+  <div id="status-bar">
+    <span class="status-dot" id="status-dot"></span>
+    <span id="status-text">Loading...</span>
+  </div>
+</header>
+
+<div class="instruction-section">
+  <label for="instruction">Instruction / Description</label>
+  <textarea id="instruction" placeholder="Describe the experiment you want to create, or add notes about what to fix/debug..."></textarea>
+</div>
+
+<div class="btn-bar">
+  <button class="btn primary" onclick="run('generate')">Generate</button>
+  <button class="btn" onclick="run('fix')">Fix</button>
+  <button class="btn" onclick="run('debug')">Debug</button>
+  <button class="btn" onclick="run('explain')">Explain</button>
+  <button class="btn" onclick="run('validate')">Validate</button>
+  <div class="spinner" id="spinner"></div>
+</div>
+
+<div class="main">
+  <div class="panel script-panel">
+    <div class="panel-header">PsyToolkit Script</div>
+    <textarea id="script" placeholder="Paste your PsyToolkit script here, or use Generate to create one..."></textarea>
+  </div>
+
+  <div class="panel diag-panel">
+    <div class="tabs">
+      <div class="tab active" data-tab="summary">Summary</div>
+      <div class="tab" data-tab="details">Details</div>
+      <div class="tab" data-tab="references">References</div>
+      <div class="tab" data-tab="warnings">Warnings</div>
+    </div>
+    <div class="tab-content">
+      <div class="tab-pane active" id="tab-summary">Run an action to see results here.</div>
+      <div class="tab-pane" id="tab-details"></div>
+      <div class="tab-pane" id="tab-references"></div>
+      <div class="tab-pane" id="tab-warnings"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span id="footer-status">Ready</span>
+  <span id="footer-info"></span>
+</footer>
+
+<script>
+// -- Tabs --
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// -- Status --
+fetch('/api/status')
+  .then(r => r.json())
+  .then(s => {
+    const dot = document.getElementById('status-dot');
+    const text = document.getElementById('status-text');
+    const info = document.getElementById('footer-info');
+    dot.className = 'status-dot ' + (s.mode === 'CONNECTED' ? 'connected' : '');
+    text.textContent = s.mode + ' | ' + s.model;
+    info.textContent = s.refs_loaded ? s.ref_chunks + ' ref chunks loaded' : 'No references loaded';
+  });
+
+// -- Actions --
+function setLoading(on) {
+  document.getElementById('spinner').className = 'spinner' + (on ? ' active' : '');
+  document.querySelectorAll('.btn').forEach(b => b.disabled = on);
+  document.getElementById('footer-status').textContent = on ? 'Working...' : 'Ready';
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === name);
+  });
+  document.querySelectorAll('.tab-pane').forEach(p => {
+    p.classList.toggle('active', p.id === 'tab-' + name);
+  });
+}
+
+async function run(action) {
+  const instruction = document.getElementById('instruction').value.trim();
+  const script = document.getElementById('script').value.trim();
+
+  if (action === 'generate' && !instruction) {
+    alert('Enter an experiment description in the instruction box.');
+    return;
+  }
+  if (action !== 'generate' && !script) {
+    alert('Paste or load a PsyToolkit script first.');
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const resp = await fetch('/api/' + action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ instruction, script }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      throw new Error(err.error || 'Request failed');
+    }
+
+    const data = await resp.json();
+    displayResult(data);
+  } catch (e) {
+    alert('Error: ' + e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function displayResult(data) {
+  // Script output
+  const scriptField = data.script || data.fixed_script || data.minimally_corrected_script || '';
+  if (scriptField.trim()) {
+    document.getElementById('script').value = scriptField;
+  }
+
+  // Summary
+  document.getElementById('tab-summary').textContent = data.summary || '(no summary)';
+
+  // Details
+  const detailParts = [];
+
+  if (data.valid_likely !== undefined) {
+    detailParts.push('Validation verdict: ' + (data.valid_likely ? 'LIKELY VALID' : 'LIKELY INVALID') + '\n');
+  }
+  if (data.task_type) {
+    detailParts.push('Task type: ' + data.task_type + '\n');
+  }
+
+  const listFields = {
+    assumptions: 'Assumptions',
+    detected_problems: 'Detected Problems',
+    changes_made: 'Changes Made',
+    unresolved_issues: 'Unresolved Issues',
+    syntax_errors: 'Syntax Errors',
+    logic_issues: 'Logic Issues',
+    risky_sections: 'Risky Sections',
+    suggested_fixes: 'Suggested Fixes',
+    explanation_steps: 'Explanation',
+    important_constructs: 'Important Constructs',
+    possible_mistakes: 'Possible Mistakes',
+    violations: 'Violations',
+    suspicious_patterns: 'Suspicious Patterns',
+    recommendations: 'Recommendations',
+  };
+
+  for (const [key, label] of Object.entries(listFields)) {
+    if (data[key] && data[key].length) {
+      detailParts.push('── ' + label + ' ──');
+      data[key].forEach((item, i) => detailParts.push('  ' + (i + 1) + '. ' + item));
+      detailParts.push('');
+    }
+  }
+
+  document.getElementById('tab-details').textContent = detailParts.join('\n') || '(no details)';
+
+  // References
+  const refs = data.references_used || [];
+  document.getElementById('tab-references').textContent = refs.length
+    ? refs.map(r => '  ' + r).join('\n')
+    : '(none)';
+
+  // Warnings
+  const warnings = (data.warnings || []).concat(data.unresolved_issues || []);
+  document.getElementById('tab-warnings').textContent = warnings.length
+    ? warnings.map(w => '  ' + w).join('\n')
+    : 'No warnings.';
+
+  switchTab('details');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,714 @@
+options 
+  origin center
+  fullscreen 
+  resolution 1920 1080
+  scale
+  startbutton text Click inside this red box to start.
+
+sounds
+  diamond 
+  circle 
+  oval
+  square
+
+bitmaps
+  GreenDiamondHorizontal
+  GreenDiamondVertical
+  GreenCircleHorizontal
+  GreenCircleVertical
+  GreenOvalHorizontal
+  GreenOvalVertical
+  GreenSquareHorizontal
+  GreenSquareVertical
+  GreenStarHorizontal
+  GreenStarVertical
+  GreenCrossHorizontal
+  GreenCrossVertical
+  GreenHexagonHorizontal
+  GreenHexagonVertical
+  GreenTriangleHorizontal
+  GreenTriangleVertical
+  RedDiamondHorizontal
+  RedDiamondVertical
+  RedCircleHorizontal
+  RedCircleVertical
+  RedOvalHorizontal
+  RedOvalVertical
+  RedSquareHorizontal
+  RedSquareVertical
+  RedStarHorizontal
+  RedStarVertical
+  RedCrossHorizontal
+  RedCrossVertical
+  RedHexagonHorizontal
+  RedHexagonVertical
+  RedTriangleHorizontal
+  RedTriangleVertical
+  Fixation 
+  Male 
+  Female 
+  Other 
+  PreferNotToSay 
+  selector2 
+  OKselect 
+  OKnonselect 
+  Practice 
+  Experiment 
+  Intro
+  Search
+
+table ExperimentTrials
+  include SLO_pos3_highprob_experimentTable.txt
+
+task demographicsID
+  set $check 1
+  while $check == 1
+    show text "Please type your Oregon State University student ID below:"
+    show text "Once you have finished, press enter to move on" 0 100
+    readkeys option size 100
+    readkeys option space 15
+    readkeys option show 0 300
+    readkeys "" 100000
+    set %idInput WORD
+    set $idlength length %idInput
+    if $idlength >= 9
+      set $check 0
+    else
+      clear screen
+      show text "Please enter in your Student ID." 0 0
+      show text "If you do not have an ID please put '---------' (9 dashes)." 0 100
+      delay 4000
+    fi
+    clear screen
+  while-end
+  set %id %idInput
+  
+task demographicsAge
+  set $check 1
+  while $check == 1
+    show text "Please type your Age below:"
+    show text "Once you have finished, press enter to move on" 0 100
+    readkeys option size 3
+    readkeys option space 15
+    readkeys option show 0 300
+    readkeys "" 100000
+    set %ageInput WORD
+    if %ageInput >= 18
+      set $check 0
+    else
+      clear screen
+      show text "Please enter in your age." 0 0
+      delay 4000
+    fi
+    clear screen
+  while-end
+  set %age %ageInput
+
+task demographicsSex
+  show text "Please select your biological sex by clicking below:"
+  show text "Once you have finished, click OK to move on" 0 100
+  show bitmap Male 0 200
+  show bitmap Female 0 275
+  show bitmap Other 0 350
+  show bitmap PreferNotToSay 0 425
+  mouse show
+  choose option exit OKnonselect OKselect 400 400
+  choose option minselect 1
+  choose option maxselect 1
+  choose option select selector2
+  choose 1500000 3 6
+  if CHOSEN_1 == 3
+    set %sex "Male"
+  fi
+  if CHOSEN_1 == 4
+    set %sex "Female"
+  fi
+  if CHOSEN_1 == 5
+    set %sex "Other"
+  fi
+  if CHOSEN_1 == 6
+    set %sex "PreferNotToSay"
+  fi
+  if CHOSEN_1 != 3 && CHOSEN_1 != 4 && CHOSEN_1 != 5 && CHOSEN_1 != 6
+    set %sex "no selection"
+  fi
+
+part feedback
+  clear screen
+  set &totalRT 0
+  set &statSum 0
+  set %text "Block " &blockNumber "/11 complete"
+  show text %text 0 -300
+  show text "In this block:" 0 -200
+  set %text "Your mean response time: " $meanRT "ms"
+  show text %text 0 -150
+  set %text "Your mean accuracy: " $acc "%"
+  show text %text 0 -100
+  if &blockNumber == 11
+    show text "Thank you for your participation! Please press SPACEBAR end the experiment." 0 0
+  else
+    show text "Please press SPACEBAR to begin the next block." 0 0
+  fi
+  while $next != 1
+    readkey 3 150000
+    set $next STATUS
+  while-end
+  if &trialNumber == 40
+    clear screen
+    set &trialsPerBlock 76
+    show bitmap Experiment
+    set $continueSTATUS 0
+    delay 150
+    while $continueSTATUS == 1
+      readkey 3 150000
+      set $continueSTATUS STATUS
+    while-end
+  fi
+  set &blockNumber increase
+
+task setHighProbLoc
+  set &highProbLoc random 1 7
+  if &highProbLoc >= 3
+    set &highProbLoc expression &highProbLoc + 1
+  fi
+
+task main
+  table ExperimentTrials
+  keys Z M SPACE
+  set $radius 205
+  set $pos1x 0 
+  set $pos1y expression -1 * $radius 
+  set $pos2x expression 0.707106781187 * $radius
+  set $pos2y expression -0.707106781187 * $radius 
+  set $pos3x $radius
+  set $pos3y 0
+  set $pos4x expression 0.707106781187 * $radius 
+  set $pos4y expression 0.707106781187 * $radius
+  set $pos5x 0
+  set $pos5y $radius 
+  set $pos6x expression -0.707106781187 * $radius 
+  set $pos6y expression 0.707106781187 * $radius 
+  set $pos7x expression -1 * $radius 
+  set $pos7y 0
+  set $pos8x expression -0.707106781187 * $radius 
+  set $pos8y expression -0.707106781187 * $radius 
+  set $rt 0
+  set $key 3
+  set $status 3
+  set $next 0
+  set $distractor 0
+  set $distractorLoc 0
+  set $trialType @1
+  # randomize orientation picked for each category (1..16 are green H/V; 17..32 are red H/V)
+  set $diamond random 1 2
+  set $circle random 3 4
+  set $oval random 5 6
+  set $square random 7 8
+  set $star random 9 10
+  set $cross random 11 12
+  set $hexagon random 13 14
+  set $triangle random 15 16
+  set &&shapeArray clear
+  set &&shapeArray append $diamond
+  set &&shapeArray append $circle
+  set &&shapeArray append $oval
+  set &&shapeArray append $square
+  set &&shapeArray append $triangle
+  set &&shapeArray append $hexagon
+  set &&shapeArray append $cross
+  set &&shapeArray append $star
+  set &&shapeArray shuffle
+  set &&trialArray clear
+  set &&trialArray @5 @6 @7 @8 @9 @10 @11 @12
+  set $targetLoc @3
+  if $targetLocTmp == 3
+    set $targetLoc &highProbLoc
+  fi
+  if $targetLocTmp == &highProbLoc
+    set $targetLoc 3
+  fi
+  set $targetShape &&trialArray[$targetLocTmp]  # 1=diamond,2=circle,3=oval,4=square
+  set $onsetDelay 500
+  if $targetShape == 1
+    set $target $diamond  
+  fi
+  if $targetShape == 2
+    set $target $circle
+  fi
+  if $targetShape == 3
+    set $target $oval
+  fi
+  if $targetShape == 4
+    set $target $square
+  fi
+  if $target == 1 || $target == 3 || $target == 5 || $target == 7
+    set $correctKey 2
+  else
+    set $correctKey 1
+  fi
+  # put target bitmap into $targetLoc
+  set $i 1 
+  while $i <= 8
+    if &&shapeArray[$i] == $target
+      set $temp &&shapeArray[$targetLoc]
+      set &&shapeArray[$targetLoc] $target
+      set &&shapeArray[$i] $temp
+      set $i 8
+    fi
+    set $i increase
+  while-end
+  delay 500
+  show bitmap Fixation
+  delay 800
+  sound $targetShape
+  set $rt 0 
+  # ---------- COLOR ASSIGNMENT ----------
+  set $dLocTmp @4
+  # remap table’s HF placeholder (3) to this participant’s HF location
+  set $dLocRemapped $dLocTmp
+  if $dLocTmp != 0
+    if $dLocTmp == 3
+      set $dLocRemapped &highProbLoc
+    fi
+    if $dLocTmp == &highProbLoc
+      set $dLocRemapped 3
+    fi
+  fi
+  if $trialType == 2 || $trialType == 3
+    # distractor-present trials (2/3 of all trials)
+    if $dLocRemapped == &highProbLoc
+      # high-frequency location distractor trials
+      # Ensure 50/50 split: half green-base/red-singleton, half red-base/green-singleton
+      set $baseColor &toggle_presentHF        # 0=green base, 1=red base
+      set &toggle_presentHF expression 1 - &toggle_presentHF
+    else
+      # low-frequency location distractor trials  
+      # Also ensure 50/50 split for consistency
+      set $baseColor &toggle_presentLF
+      set &toggle_presentLF expression 1 - &toggle_presentLF
+    fi
+  else
+    # distractor-absent trials (1/3 of all trials)
+    # 50% green, 50% red (no singleton, just color variety)
+    set $baseColor &toggle_absent
+    set &toggle_absent expression 1 - &toggle_absent
+  fi
+  # ---------- DETERMINE DISTRACTOR LOCATION / INDEX ----------
+  if $trialType == 2 || $trialType == 3
+    set $distractorLoc $dLocRemapped
+    set $distractor 1
+    # With highProbLoc fixed at 3, array index == location
+    set $distractorArrayIndex $distractorLoc
+    if &highProbLoc != 3
+      if $distractorLoc == 3
+        set $distractorArrayIndex &highProbLoc
+      fi
+      if $distractorLoc == &highProbLoc
+        set $distractorArrayIndex 3
+      fi
+    fi
+  fi
+  # ---------- APPLY BASE COLOR ----------
+  set $i 1
+  while $i <= 8
+    if $baseColor == 1
+      # Red base: add 16 to get red versions of shapes
+      set &&shapeArray[$i] expression &&shapeArray[$i] + 16
+    fi
+    set $i increase
+  while-end
+  if $baseColor == 1
+    set $target expression $target + 16
+  fi 
+  # ---------- DRAW ARRAY (fixation remains on) ----------
+  if &highProbLoc == 1
+    show bitmap &&shapeArray[3] $pos1x $pos1y 
+    show bitmap &&shapeArray[2] $pos2x $pos2y 
+    show bitmap &&shapeArray[1] $pos3x $pos3y 
+    show bitmap &&shapeArray[4] $pos4x $pos4y 
+    show bitmap &&shapeArray[5] $pos5x $pos5y 
+    show bitmap &&shapeArray[6] $pos6x $pos6y 
+    show bitmap &&shapeArray[7] $pos7x $pos7y 
+    show bitmap &&shapeArray[8] $pos8x $pos8y 
+  fi
+  if &highProbLoc == 2
+    show bitmap &&shapeArray[1] $pos1x $pos1y 
+    show bitmap &&shapeArray[3] $pos2x $pos2y 
+    show bitmap &&shapeArray[2] $pos3x $pos3y 
+    show bitmap &&shapeArray[4] $pos4x $pos4y 
+    show bitmap &&shapeArray[5] $pos5x $pos5y 
+    show bitmap &&shapeArray[6] $pos6x $pos6y 
+    show bitmap &&shapeArray[7] $pos7x $pos7y 
+    show bitmap &&shapeArray[8] $pos8x $pos8y 
+  fi
+  if &highProbLoc == 3
+    show bitmap &&shapeArray[1] $pos1x $pos1y 
+    show bitmap &&shapeArray[2] $pos2x $pos2y 
+    show bitmap &&shapeArray[3] $pos3x $pos3y 
+    show bitmap &&shapeArray[4] $pos4x $pos4y 
+    show bitmap &&shapeArray[5] $pos5x $pos5y 
+    show bitmap &&shapeArray[6] $pos6x $pos6y 
+    show bitmap &&shapeArray[7] $pos7x $pos7y 
+    show bitmap &&shapeArray[8] $pos8x $pos8y 
+  fi
+  if &highProbLoc == 4
+    show bitmap &&shapeArray[1] $pos1x $pos1y 
+    show bitmap &&shapeArray[2] $pos2x $pos2y 
+    show bitmap &&shapeArray[4] $pos3x $pos3y 
+    show bitmap &&shapeArray[3] $pos4x $pos4y 
+    show bitmap &&shapeArray[5] $pos5x $pos5y 
+    show bitmap &&shapeArray[6] $pos6x $pos6y 
+    show bitmap &&shapeArray[7] $pos7x $pos7y 
+    show bitmap &&shapeArray[8] $pos8x $pos8y 
+  fi
+  if &highProbLoc == 5
+    show bitmap &&shapeArray[1] $pos1x $pos1y 
+    show bitmap &&shapeArray[2] $pos2x $pos2y 
+    show bitmap &&shapeArray[5] $pos3x $pos3y 
+    show bitmap &&shapeArray[4] $pos4x $pos4y 
+    show bitmap &&shapeArray[3] $pos5x $pos5y 
+    show bitmap &&shapeArray[6] $pos6x $pos6y 
+    show bitmap &&shapeArray[7] $pos7x $pos7y 
+    show bitmap &&shapeArray[8] $pos8x $pos8y 
+  fi
+  if &highProbLoc == 6
+    show bitmap &&shapeArray[1] $pos1x $pos1y 
+    show bitmap &&shapeArray[2] $pos2x $pos2y 
+    show bitmap &&shapeArray[6] $pos3x $pos3y 
+    show bitmap &&shapeArray[4] $pos4x $pos4y 
+    show bitmap &&shapeArray[5] $pos5x $pos5y 
+    show bitmap &&shapeArray[3] $pos6x $pos6y 
+    show bitmap &&shapeArray[7] $pos7x $pos7y 
+    show bitmap &&shapeArray[8] $pos8x $pos8y 
+  fi
+  if &highProbLoc == 7
+    show bitmap &&shapeArray[1] $pos1x $pos1y 
+    show bitmap &&shapeArray[2] $pos2x $pos2y 
+    show bitmap &&shapeArray[7] $pos3x $pos3y 
+    show bitmap &&shapeArray[4] $pos4x $pos4y 
+    show bitmap &&shapeArray[5] $pos5x $pos5y 
+    show bitmap &&shapeArray[6] $pos6x $pos6y 
+    show bitmap &&shapeArray[3] $pos7x $pos7y 
+    show bitmap &&shapeArray[8] $pos8x $pos8y 
+  fi
+  if &highProbLoc == 8
+    show bitmap &&shapeArray[1] $pos1x $pos1y 
+    show bitmap &&shapeArray[2] $pos2x $pos2y 
+    show bitmap &&shapeArray[8] $pos3x $pos3y 
+    show bitmap &&shapeArray[4] $pos4x $pos4y 
+    show bitmap &&shapeArray[5] $pos5x $pos5y 
+    show bitmap &&shapeArray[6] $pos6x $pos6y 
+    show bitmap &&shapeArray[7] $pos7x $pos7y 
+    show bitmap &&shapeArray[3] $pos8x $pos8y 
+  fi
+  delay $onsetDelay
+  # ---------- WAIT, THEN INTRODUCE SINGLETON (IF PRESENT) ----------
+   set $rt expression $rt + $onsetDelay
+  if $trialType == 2 || $trialType == 3
+    # Create the color singleton by making it the opposite color
+    if $baseColor == 0
+      # Base is green, make singleton red
+      set &&shapeArray[$distractorArrayIndex] expression &&shapeArray[$distractorArrayIndex] + 16
+    else
+      # Base is red, make singleton green  
+      set &&shapeArray[$distractorArrayIndex] expression &&shapeArray[$distractorArrayIndex] - 16
+    fi 
+    # Draw the singleton at its location
+    if $distractorLoc == 1
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos1x $pos1y
+    fi
+    if $distractorLoc == 2
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos2x $pos2y
+    fi
+    if $distractorLoc == 3
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos3x $pos3y
+    fi
+    if $distractorLoc == 4
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos4x $pos4y
+    fi
+    if $distractorLoc == 5
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos5x $pos5y
+    fi
+    if $distractorLoc == 6
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos6x $pos6y
+    fi
+    if $distractorLoc == 7
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos7x $pos7y
+    fi
+    if $distractorLoc == 8
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos8x $pos8y
+    fi
+  fi 
+  # ---------- MID-TRIAL CLEAR & RE-CENTER (ADDED) ----------
+  clear screen
+  show bitmap Fixation
+  if $status == 3 || $key == 3
+    if &highProbLoc == 1
+      show bitmap &&shapeArray[3] $pos1x $pos1y 
+      show bitmap &&shapeArray[2] $pos2x $pos2y 
+      show bitmap &&shapeArray[1] $pos3x $pos3y 
+      show bitmap &&shapeArray[4] $pos4x $pos4y 
+      show bitmap &&shapeArray[5] $pos5x $pos5y 
+      show bitmap &&shapeArray[6] $pos6x $pos6y 
+      show bitmap &&shapeArray[7] $pos7x $pos7y 
+      show bitmap &&shapeArray[8] $pos8x $pos8y 
+    fi
+    if &highProbLoc == 2
+      show bitmap &&shapeArray[1] $pos1x $pos1y 
+      show bitmap &&shapeArray[3] $pos2x $pos2y 
+      show bitmap &&shapeArray[2] $pos3x $pos3y 
+      show bitmap &&shapeArray[4] $pos4x $pos4y 
+      show bitmap &&shapeArray[5] $pos5x $pos5y 
+      show bitmap &&shapeArray[6] $pos6x $pos6y 
+      show bitmap &&shapeArray[7] $pos7x $pos7y 
+      show bitmap &&shapeArray[8] $pos8x $pos8y 
+    fi
+    if &highProbLoc == 3
+      show bitmap &&shapeArray[1] $pos1x $pos1y 
+      show bitmap &&shapeArray[2] $pos2x $pos2y 
+      show bitmap &&shapeArray[3] $pos3x $pos3y 
+      show bitmap &&shapeArray[4] $pos4x $pos4y 
+      show bitmap &&shapeArray[5] $pos5x $pos5y 
+      show bitmap &&shapeArray[6] $pos6x $pos6y 
+      show bitmap &&shapeArray[7] $pos7x $pos7y 
+      show bitmap &&shapeArray[8] $pos8x $pos8y 
+    fi
+    if &highProbLoc == 4
+      show bitmap &&shapeArray[1] $pos1x $pos1y 
+      show bitmap &&shapeArray[2] $pos2x $pos2y 
+      show bitmap &&shapeArray[4] $pos3x $pos3y 
+      show bitmap &&shapeArray[3] $pos4x $pos4y 
+      show bitmap &&shapeArray[5] $pos5x $pos5y 
+      show bitmap &&shapeArray[6] $pos6x $pos6y 
+      show bitmap &&shapeArray[7] $pos7x $pos7y 
+      show bitmap &&shapeArray[8] $pos8x $pos8y 
+    fi
+    if &highProbLoc == 5
+      show bitmap &&shapeArray[1] $pos1x $pos1y 
+      show bitmap &&shapeArray[2] $pos2x $pos2y 
+      show bitmap &&shapeArray[5] $pos3x $pos3y 
+      show bitmap &&shapeArray[4] $pos4x $pos4y 
+      show bitmap &&shapeArray[3] $pos5x $pos5y 
+      show bitmap &&shapeArray[6] $pos6x $pos6y 
+      show bitmap &&shapeArray[7] $pos7x $pos7y 
+      show bitmap &&shapeArray[8] $pos8x $pos8y 
+    fi
+    if &highProbLoc == 6
+      show bitmap &&shapeArray[1] $pos1x $pos1y 
+      show bitmap &&shapeArray[2] $pos2x $pos2y 
+      show bitmap &&shapeArray[6] $pos3x $pos3y 
+      show bitmap &&shapeArray[4] $pos4x $pos4y 
+      show bitmap &&shapeArray[5] $pos5x $pos5y 
+      show bitmap &&shapeArray[3] $pos6x $pos6y 
+      show bitmap &&shapeArray[7] $pos7x $pos7y 
+      show bitmap &&shapeArray[8] $pos8x $pos8y 
+    fi
+    if &highProbLoc == 7
+      show bitmap &&shapeArray[1] $pos1x $pos1y 
+      show bitmap &&shapeArray[2] $pos2x $pos2y 
+      show bitmap &&shapeArray[7] $pos3x $pos3y 
+      show bitmap &&shapeArray[4] $pos4x $pos4y 
+      show bitmap &&shapeArray[5] $pos5x $pos5y 
+      show bitmap &&shapeArray[6] $pos6x $pos6y 
+      show bitmap &&shapeArray[3] $pos7x $pos7y 
+      show bitmap &&shapeArray[8] $pos8x $pos8y 
+    fi
+    if &highProbLoc == 8
+      show bitmap &&shapeArray[1] $pos1x $pos1y 
+      show bitmap &&shapeArray[2] $pos2x $pos2y 
+      show bitmap &&shapeArray[8] $pos3x $pos3y 
+      show bitmap &&shapeArray[4] $pos4x $pos4y 
+      show bitmap &&shapeArray[5] $pos5x $pos5y 
+      show bitmap &&shapeArray[6] $pos6x $pos6y 
+      show bitmap &&shapeArray[7] $pos7x $pos7y 
+      show bitmap &&shapeArray[3] $pos8x $pos8y 
+    fi
+  fi
+    # If distractor-present, redraw the singleton, too
+    if $trialType == 2 || $trialType == 3
+      if $distractorLoc == 1
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos1x $pos1y
+    fi
+    if $distractorLoc == 2
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos2x $pos2y
+    fi
+    if $distractorLoc == 3
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos3x $pos3y
+    fi
+    if $distractorLoc == 4
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos4x $pos4y
+    fi
+    if $distractorLoc == 5
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos5x $pos5y
+    fi
+    if $distractorLoc == 6
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos6x $pos6y
+    fi
+    if $distractorLoc == 7
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos7x $pos7y
+    fi
+    if $distractorLoc == 8
+      show bitmap &&shapeArray[$distractorArrayIndex] $pos8x $pos8y
+    fi
+  fi
+  readkey $correctKey 150000
+  set $key KEY
+  set $status STATUS
+  set $rt expression $rt + RT
+  while $status == 3 || $key == 3
+    readkey $correctKey 150000
+    set $key KEY
+    set $rt expression $rt + RT
+    set $status STATUS
+  while-end
+  if $status == 2 && $rt >= 5000
+    clear screen
+    show text "Incorrect Response"
+    show text "Too Slow" 0 50
+    delay 3000
+  else
+    if $status == 2
+      clear screen
+      show text "Incorrect Response"
+      delay 500
+    fi
+    if $rt >= 5000
+      clear screen
+      show text "Too Slow"
+      delay 3000
+    fi
+  fi
+  set $isHFTrial 0
+    if $trialType == 2
+      if $distractorLoc == &highProbLoc
+      set $isHFTrial 1
+    fi
+  fi
+  if $trialType == 3
+    if $distractorLoc == &highProbLoc
+      set $isHFTrial 1
+    fi
+  fi
+  # -----------------------------
+  # EXPERIMENTAL ABSENT TARGET COUNT
+  # -----------------------------
+  if &trialNumber > 40        # experimental only
+    if $trialType == 1        # distractor-absent
+      set $tmp &&expAbsentTargCount[$targetLoc]
+      set $tmp expression $tmp + 1
+      set &&expAbsentTargCount[$targetLoc] $tmp
+    fi
+  fi
+   # -----------------------------
+  # STATS UPDATE (PER TRIAL)
+  # -----------------------------
+  if &trialNumber > 40
+    set &exp_total expression &exp_total + 1
+    # Target location count
+    set $tmp &&targCount[$targetLoc]
+    set $tmp expression $tmp + 1
+    set &&targCount[$targetLoc] $tmp
+    # Trial-type counters
+    if $trialType == 1
+      # distractor-absent
+      set &exp_absent expression &exp_absent + 1
+    else
+      # distractor-present
+      set &exp_present expression &exp_present + 1
+      # Distractor location count (only on present trials)
+      set $tmp &&distCount[$distractorLoc]
+      set $tmp expression $tmp + 1
+      set &&distCount[$distractorLoc] $tmp
+      # HF/LF split
+      if $isHFTrial == 1
+        set &exp_hf expression &exp_hf + 1
+      else
+        set &exp_lf expression &exp_lf + 1
+      fi
+    fi
+  fi
+  clear screen
+  save %id %age %sex &blockNumber &trialNumber &highProbLoc $status $rt $key $target $targetLoc $distractor $distractorLoc  $baseColor @1 @2 @3 @4 $dLocRemapped @5 @6 @7 @8 @9 @10 @11 @12 @13 &&shapeArray $isHFTrial
+  set &totalRT expression &totalRT + $rt
+  if $status == 2
+    set $status 0
+  fi
+  set &statSum expression &statSum + $status
+  if &trialNumber == 40 || &trialNumber == 116 || &trialNumber == 192 || &trialNumber == 268 || &trialNumber == 344 || &trialNumber == 420 || &trialNumber == 496 || &trialNumber == 572 || &trialNumber == 648 || &trialNumber == 724 || &trialNumber == 800
+    set $meanRT expression &totalRT/&trialsPerBlock
+    set &statSum expression &statSum * 100
+    set $acc expression &statSum/&trialsPerBlock
+    part feedback
+  fi
+  set &trialNumber increase
+
+block ID
+  tasklist
+    demographicsID 1
+  end
+
+block Age
+  tasklist
+    demographicsAge 1
+  end 
+
+block Sex
+  tasklist
+    demographicsSex 1
+  end
+
+block Block
+  # Initialize color toggles to ensure proper 50/50 distribution
+  set &toggle_absent 0           # Start with green for absent trials
+  set &toggle_presentHF 0        # Start with green base for high-freq trials  
+  set &toggle_presentLF 0        # Start with green base for low-freq trials
+  set &blockNumber 1
+  set &trialNumber 1
+  set &trialsPerBlock 40
+  message Intro 
+  message Search 
+  message Practice
+  # -----------------------------
+  # STATS INIT (EXPERIMENT)
+  # -----------------------------
+  set &exp_total 0
+  set &exp_absent 0
+  set &exp_present 0
+  set &exp_hf 0
+  set &exp_lf 0
+  # Target counts per location 1..8
+  set &&targCount clear
+  set &&targCount append 0
+  set &&targCount append 0
+  set &&targCount append 0
+  set &&targCount append 0
+  set &&targCount append 0
+  set &&targCount append 0
+  set &&targCount append 0
+  set &&targCount append 0
+  # Distractor counts per location 1..8 (only meaningful on present trials)
+  set &&distCount clear
+  set &&distCount append 0
+  set &&distCount append 0
+  set &&distCount append 0
+  set &&distCount append 0
+  set &&distCount append 0
+  set &&distCount append 0
+  set &&distCount append 0
+  set &&distCount append 0
+  # -----------------------------
+  # EXPERIMENTAL ABSENT TARGET COUNTS
+  # -----------------------------
+ set &&expAbsentTargCount clear
+ set &&expAbsentTargCount append 0   # loc 1
+ set &&expAbsentTargCount append 0   # loc 2
+ set &&expAbsentTargCount append 0   # loc 3
+ set &&expAbsentTargCount append 0   # loc 4
+ set &&expAbsentTargCount append 0   # loc 5
+ set &&expAbsentTargCount append 0   # loc 6
+ set &&expAbsentTargCount append 0   # loc 7
+ set &&expAbsentTargCount append 0   # loc 8
+  tasklist
+    setHighProbLoc 1 
+    main 800 fixed
+  end

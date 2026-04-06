@@ -1,0 +1,51 @@
+# PsyToolkit known compiler-error IDs enabled for auto-fix pass.
+# One error ID per line. Lines starting with # are comments.
+#
+# section_duplicate_options:
+# Example compiler error:
+# ERROR: section_duplicate
+# >>> options
+# You already have section options
+
+section_duplicate_options
+
+# block_used_as_task_reference:
+# Example:
+# block AgeInputBlock
+# ...
+# block MainBlock
+#   task AgeInputBlock 1
+# If AgeInputBlock is a block, it cannot be invoked as a task.
+block_used_as_task_reference
+
+# orphan_end_statement:
+# Example:
+# ... (outside any block)
+# end
+orphan_end_statement
+
+# block_missing_tasklist:
+# Example:
+# block MainBlock
+#   task SomeTask 1
+# end
+# Typical PsyToolkit block syntax requires a tasklist before end.
+# block_missing_tasklist
+
+# unknown_section_after_blank_line:
+# Example:
+# task AgeInput
+#   ...
+#   clear screen
+#
+#   save %ageInput
+#
+# The blank line can split the section and make "save" look like an unknown section.
+unknown_section_after_blank_line
+
+# readkey_needs_keys:
+# Example compiler error:
+# ERROR: readkey_needs_keys
+# >>> readkey enter 5000
+# If readkey is used, ensure key options are configured earlier in the task.
+readkey_needs_keys
